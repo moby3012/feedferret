@@ -1,4 +1,21 @@
 import { describe, it, expect, vi } from "vitest";
+
+// Mock the DNS preflight for the same provider whose HTTP response is mocked below.
+vi.mock("dns/promises", async (importOriginal) => {
+  type DnsPromises = typeof import("dns/promises");
+  const actual = await importOriginal<DnsPromises & { default: DnsPromises }>();
+  return {
+    ...actual,
+    default: {
+      ...actual.default,
+      lookup: (hostname: string, ...args: unknown[]) =>
+        hostname === "api.openai.com"
+          ? Promise.resolve([{ address: "93.184.216.34", family: 4 }])
+          : Reflect.apply(actual.default.lookup, actual.default, [hostname, ...args]),
+    },
+  };
+});
+
 import {
   acceptCleanTitle,
   buildTaggingPrompt,
