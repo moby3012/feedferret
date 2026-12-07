@@ -34,7 +34,7 @@ export async function GET(request: Request) {
   if (exclude.length > MAX_EXCLUDED_IDS || exclude.some((id) => id.length > MAX_ID_LENGTH)) return appError("Invalid x", 400);
 
   try {
-    return await appJson(await probeHead(user.id, { scope: parsed.scope, show: parsed.show, sort: parsed.sort, since, exclude }), { request });
+    return appJson(await probeHead(user.id, { scope: parsed.scope, show: parsed.show, sort: parsed.sort, since, exclude }));
   } catch (error) {
     logger.error("[api/app/articles/head] failed:", error);
     return appError("Could not probe new articles", 500);

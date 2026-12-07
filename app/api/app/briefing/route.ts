@@ -18,7 +18,7 @@ export async function GET(request: Request) {
   const scope = parseBriefingScope(new URL(request.url).searchParams.get("scope"));
   if (!scope) return appError("Invalid scope", 400);
   try {
-    return await appJson(await getBriefingState(user.id, scope), { request });
+    return appJson(await getBriefingState(user.id, scope));
   } catch (error) {
     if (error instanceof BriefingNotFoundError) return appError("Not found", 404);
     logger.error("[api/app/briefing] GET failed:", error instanceof Error ? error.message : error);

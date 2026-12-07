@@ -23,12 +23,12 @@ export async function GET(request: Request) {
   const limited = checkRateLimit(`user:${user.id}`, RATE_LIMITS.articleCount);
   if (!limited.success) return rateLimitResponse(limited);
   // Read-only views have nothing unread to report.
-  if (parsed.scope.kind === "recent" || parsed.scope.kind === "spoiler") return appJson({ unread: 0 }, { request });
+  if (parsed.scope.kind === "recent" || parsed.scope.kind === "spoiler") return appJson({ unread: 0 });
   try {
     const { where } = await buildViewScope(user.id, parsed.scope);
     where.isRead = false;
     const unread = await withStatementTimeout((client) => client.article.count({ where }));
-    return await appJson({ unread }, { request });
+    return appJson({ unread });
   } catch (error) {
     if (isStatementTimeout(error)) return appError("Search took too long, try a narrower query", 503);
     logger.error("[api/app/articles/count] failed:", error);

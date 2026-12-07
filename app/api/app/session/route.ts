@@ -7,8 +7,8 @@ import { appError, appJson, resolveSessionUser } from "@/lib/api-auth";
  * Tiny on purpose: the offline layer (open tabs and the static offline page) calls it to confirm that the
  * data it holds still belongs to the signed-in account. Session cookie only; never cached.
  */
-export async function GET(request: Request) {
+export async function GET() {
   const user = await resolveSessionUser();
   if (!user) return appError("Unauthorized", 401);
-  return appJson({ userId: user.id }, { request });
+  return appJson({ userId: user.id });
 }
