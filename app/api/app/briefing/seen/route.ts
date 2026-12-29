@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   if (typeof id !== "string" || !id || id.length > 128) return appError("Invalid briefingId", 400);
   try {
     if (!(await markBriefingSeen(user.id, id))) return appError("Not found", 404);
-    return await appJson({ ok: true });
+    return appJson({ ok: true });
   } catch (error) {
     logger.error("[api/app/briefing/seen] failed:", error instanceof Error ? error.message : error);
     return appError("Could not update briefing", 500);

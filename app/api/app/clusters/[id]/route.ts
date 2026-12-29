@@ -10,7 +10,7 @@ import { logger } from "@/lib/logger";
  * slim list rows, oldest first) of one of the signed-in user's clusters.
  * Session cookie only; another user's id is a plain 404.
  */
-export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await resolveSessionUser();
   if (!user) return appError("Unauthorized", 401);
 
@@ -20,7 +20,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   try {
     const detail = await getClusterDetail(user.id, id);
     if (!detail) return appError("Not found", 404);
-    return await appJson({ ...detail, members: await presentMedia(detail.members, user.id) }, { request });
+    return appJson({ ...detail, members: await presentMedia(detail.members, user.id) });
   } catch (error) {
     logger.error("[api/app/clusters/:id] detail failed:", error);
     return appError("Could not load cluster", 500);
