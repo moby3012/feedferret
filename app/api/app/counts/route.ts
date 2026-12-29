@@ -8,11 +8,11 @@ import { logger } from "@/lib/logger";
  * GET /api/app/counts — `Counts` of the signed-in user (sidebar, header and
  * app badge numbers in one response). Session cookie only.
  */
-export async function GET(request: Request) {
+export async function GET() {
   const user = await resolveSessionUser();
   if (!user) return appError("Unauthorized", 401);
   try {
-    return await appJson(await getCounts(user.id), { request });
+    return appJson(await getCounts(user.id));
   } catch (error) {
     logger.error("[api/app/counts] failed:", error);
     return appError("Could not load counts", 500);

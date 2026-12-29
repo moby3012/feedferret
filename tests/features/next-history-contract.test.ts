@@ -22,7 +22,7 @@ import { describe, expect, it } from "vitest";
 import { NEXT_KEYS } from "../../features/reader/nav/history";
 
 /** Next major.minor versions the history contract below was verified against. */
-const VERIFIED = ["16.4"];
+const VERIFIED = ["16.4", "16.5"];
 
 const require = createRequire(import.meta.url);
 const nextPkg = require.resolve("next/package.json");

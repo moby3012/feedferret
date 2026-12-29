@@ -7,7 +7,6 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { gunzipSync } from "node:zlib";
 import { PrismaClient } from "@prisma/client";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { JSDOM } from "jsdom";
@@ -163,25 +162,10 @@ describe("auth", () => {
     expect((await list("")).status).toBe(401);
   });
 
-  it("gzips the JSON for clients that accept it (Next does not compress route handlers)", async () => {
+  it("leaves JSON unencoded for HTTP server compression", async () => {
     const res = await listGET(new Request("https://ff.test/api/app/articles", { headers: { "accept-encoding": "gzip, deflate, br" } }));
-    expect(res.headers.get("content-encoding")).toBe("gzip");
-    const raw = Buffer.from(await res.arrayBuffer());
-    const page = JSON.parse(gunzipSync(raw).toString("utf8")) as ArticlePage;
-    expect(page.items).toHaveLength(50);
-    expect(raw.length).toBeLessThan(JSON.stringify(page).length / 3);
-  });
-
-  it("honours Accept-Encoding q-values: gzip;q=0 and identity get plain JSON", async () => {
-    for (const header of ["gzip;q=0", "gzip;q=0, deflate", "*;q=1, gzip;q=0", "identity", "br"]) {
-      const res = await listGET(new Request("https://ff.test/api/app/articles", { headers: { "accept-encoding": header } }));
-      expect(res.headers.get("content-encoding"), header).toBeNull();
-      expect(((await res.json()) as ArticlePage).items).toHaveLength(50);
-    }
-    for (const header of ["gzip;q=0.5", "*", "deflate, *;q=0.1", "GZIP"]) {
-      const res = await listGET(new Request("https://ff.test/api/app/articles", { headers: { "accept-encoding": header } }));
-      expect(res.headers.get("content-encoding"), header).toBe("gzip");
-    }
+    expect(res.headers.get("content-encoding")).toBeNull();
+    expect(((await res.json()) as ArticlePage).items).toHaveLength(50);
   });
 
   it("responses are private and never cached", async () => {

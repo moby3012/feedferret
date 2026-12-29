@@ -18,6 +18,7 @@ test("first list response: 50 slim rows, no `content`, ≤ 100 KB gzipped", asyn
   await app.open();
   const response = await page.request.get("/api/app/articles?show=unread&sort=new&limit=50", { headers: { "accept-encoding": "gzip" } });
   expect(response.status()).toBe(200);
+  expect(response.headers()["content-encoding"]).toBe("gzip");
   const raw = await response.body();
   const body = JSON.parse(raw.toString("utf8"));
   expect(body.items).toHaveLength(50);
